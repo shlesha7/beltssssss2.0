@@ -1006,6 +1006,11 @@
                         featuredGrid.innerHTML = `<div class="col-span-2 text-center text-sm text-on-surface-variant py-8">Featured products not found.</div>`;
                         return;
                     }
+                    
+                    // Get current language from i18n or localStorage
+                    const currentLang = (window.i18n && window.i18n.getCurrentLang && window.i18n.getCurrentLang()) || 
+                                      localStorage.getItem('site_lang') || 'en';
+                    
                     featuredGrid.innerHTML = featuredProducts.map((p, idx) => {
                         const globalIndex = p._id || p.id || p.slug || p.sku || products.indexOf(p);
                         const image = getProductImage(p);
@@ -1014,20 +1019,28 @@
                         const badge = cleanTitle(rawBadge);
                         const rawTitle = p.name || 'Unnamed Product';
                         const title = cleanTitle(rawTitle);
+                        
+                        // Extract and use Arabic translation if available
+                        const title_ar = p.name_ar || '';
+                        const displayTitle = currentLang === 'ar' && title_ar ? title_ar : title;
+                        
                         const desc = p.shortDescription || 'Industrial grade component.';
+                        const desc_ar = p.shortDescription_ar || '';
+                        const displayDesc = currentLang === 'ar' && desc_ar ? desc_ar : desc;
+                        
                         return `
                         <div class="flex bg-surface-container-lowest border border-outline-variant overflow-hidden group">
                             <div class="w-1/3 h-48 flex items-center justify-center bg-surface-container-low">
                                 <img class="max-h-full max-w-full object-contain" 
                                      src="${image}" 
-                                     alt="${title}"
+                                     alt="${displayTitle}"
                                      onerror="this.src='https://belts-store.com/wp-content/uploads/2025/09/BELTS-STORE_en-1.svg'" />
                             </div>
                             <div class="w-2/3 p-6 flex flex-col justify-between">
                                 <div>
                                     <span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold uppercase rounded">${badge}</span>
-                                    <h4 class="font-headline-lg text-lg uppercase mt-2">${title}</h4>
-                                    <p class="text-xs text-on-surface-variant mt-1">${desc}</p>
+                                    <h4 class="font-headline-lg text-lg uppercase mt-2">${displayTitle}</h4>
+                                    <p class="text-xs text-on-surface-variant mt-1">${displayDesc}</p>
                                 </div>
                                 <div class="mt-4 flex justify-between items-center">
                                     <span class="font-technical-label text-primary font-bold">Ref: ${ref}</span>
@@ -1055,6 +1068,11 @@
                 })
                 .then(products => {
                     const firstSix = products.slice(0, 6);
+                    
+                    // Get current language from i18n or localStorage
+                    const currentLang = (window.i18n && window.i18n.getCurrentLang && window.i18n.getCurrentLang()) || 
+                                      localStorage.getItem('site_lang') || 'en';
+                    
                     ourProductsGrid.innerHTML = firstSix.map((p, idx) => {
                         const globalIndex = p._id || p.id || p.slug || p.sku || idx;
                         const image = getProductImage(p);
@@ -1063,28 +1081,36 @@
                         const badge = cleanTitle(rawBadge);
                         const rawTitle = p.name || 'Unnamed Product';
                         const title = cleanTitle(rawTitle);
+                        
+                        // Extract and use Arabic translation if available
+                        const title_ar = p.name_ar || '';
+                        const displayTitle = currentLang === 'ar' && title_ar ? title_ar : title;
+                        
                         const shortDesc = p.shortDescription || 'Industrial grade component designed for high reliability.';
+                        const shortDesc_ar = p.shortDescription_ar || '';
+                        const displayDesc = currentLang === 'ar' && shortDesc_ar ? shortDesc_ar : shortDesc;
+                        
                         return `
                         <div class="flex flex-col bg-surface-container-lowest border border-outline-variant overflow-hidden group rounded">
                             <div class="h-64 relative overflow-hidden bg-surface-container-low border-b border-outline-variant flex items-center justify-center p-4">
                                 <a href="product-detail.html?id=${encodeURIComponent(globalIndex)}">
-                                    <img class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" src="${image}" alt="${title}" />
+                                    <img class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" src="${image}" alt="${displayTitle}" />
                                 </a>
                             </div>
                             <div class="p-6 flex flex-col justify-between flex-1">
                                 <div>
                                     <span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold uppercase rounded">${badge}</span>
                                     <h4 class="font-headline-lg text-lg uppercase text-primary font-bold mt-2">
-                                        <a href="product-detail.html?id=${encodeURIComponent(globalIndex)}" class="hover:underline">${title}</a>
+                                        <a href="product-detail.html?id=${encodeURIComponent(globalIndex)}" class="hover:underline">${displayTitle}</a>
                                     </h4>
-                                    <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">${shortDesc}</p>
+                                    <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">${displayDesc}</p>
                                 </div>
                                 <div class="mt-6 flex justify-between items-center">
                                     <span class="font-technical-label text-primary font-bold text-xs">Ref: ${ref}</span>
                                     <button class="bg-primary text-on-primary px-4 py-2 text-xs font-bold uppercase hover:bg-primary-container transition-all add-to-cart-btn" 
                                         data-i18n="add_to_cart"
                                         data-product-id="${globalIndex}" 
-                                        data-product-name="${title}"
+                                        data-product-name="${displayTitle}"
                                         data-product-image="${image}"
                                         data-product-ref="${ref}">ADD TO CART</button>
                                 </div>

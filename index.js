@@ -8,6 +8,7 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const db = require('./db');
 const cloudinary = require('./cloudinary');
+const { translateProductFields } = require('./translate-products');
 const isVercel = process.env.VERCEL === '1';
 
 // ============================================================
@@ -434,6 +435,39 @@ app.post('/api/products', requireAdmin, async (req, res) => {
       slug: slug
     });
 
+    // 🌍 Attempt automatic Arabic translation
+    // This is non-critical: if translation fails, product is already created
+    try {
+      console.log(`🔄 Attempting Arabic translation for: ${name}`);
+      const translatedProduct = await translateProductFields({
+        name: newProduct.name,
+        description: newProduct.description,
+        shortDescription: newProduct.shortDescription,
+        category: newProduct.category,
+        subcategory: newProduct.subcategory,
+        brand: newProduct.brand
+      });
+
+      // Update product with Arabic translations (only if translation succeeded)
+      if (translatedProduct.name_ar || translatedProduct.description_ar || translatedProduct.shortDescription_ar) {
+        await db.Product.findByIdAndUpdate(newProduct._id, {
+          name_ar: translatedProduct.name_ar || '',
+          description_ar: translatedProduct.description_ar || '',
+          shortDescription_ar: translatedProduct.shortDescription_ar || '',
+          category_ar: translatedProduct.category_ar || '',
+          subcategory_ar: translatedProduct.subcategory_ar || '',
+          brand_ar: translatedProduct.brand_ar || ''
+        });
+        console.log(`✅ Arabic translations saved for product: ${name}`);
+      } else {
+        console.log(`⊘ No valid Arabic translations for product: ${name} (keeping English)`);
+      }
+    } catch (err) {
+      // Translation is optional - never break product creation
+      console.warn(`⚠️  Arabic translation failed (non-critical): ${err.message}`);
+      console.log(`   Product ${name} created successfully with English only`);
+    }
+
     // Log activity
     await db.ActivityLog.create({
       action: `Added product: ${name} (SKU: ${finalSku})`,
@@ -486,6 +520,43 @@ app.put('/api/products/:id', requireAdmin, async (req, res) => {
 
     const updatedProduct = await db.Product.findByIdAndUpdate(req.params.id, updateData, { new: true });
     if (!updatedProduct) return res.status(404).json({ error: 'Product not found' });
+
+    // 🌍 Re-attempt Arabic translation if English fields were modified
+    // Check if any translatable field was updated
+    const translatableFields = ['name', 'description', 'shortDescription', 'category', 'subcategory', 'brand'];
+    const hasTranslatableUpdates = translatableFields.some(field => field in req.body);
+
+    if (hasTranslatableUpdates) {
+      try {
+        console.log(`🔄 Re-attempting Arabic translation for updated product: ${updatedProduct.name}`);
+        const translatedProduct = await translateProductFields({
+          name: updatedProduct.name,
+          description: updatedProduct.description,
+          shortDescription: updatedProduct.shortDescription,
+          category: updatedProduct.category,
+          subcategory: updatedProduct.subcategory,
+          brand: updatedProduct.brand
+        });
+
+        // Update with new Arabic translations
+        if (translatedProduct.name_ar || translatedProduct.description_ar || translatedProduct.shortDescription_ar) {
+          await db.Product.findByIdAndUpdate(req.params.id, {
+            name_ar: translatedProduct.name_ar || '',
+            description_ar: translatedProduct.description_ar || '',
+            shortDescription_ar: translatedProduct.shortDescription_ar || '',
+            category_ar: translatedProduct.category_ar || '',
+            subcategory_ar: translatedProduct.subcategory_ar || '',
+            brand_ar: translatedProduct.brand_ar || ''
+          });
+          console.log(`✅ Arabic translations updated for product: ${updatedProduct.name}`);
+        } else {
+          console.log(`⊘ No valid Arabic translations (keeping English): ${updatedProduct.name}`);
+        }
+      } catch (err) {
+        // Translation is optional - never break product update
+        console.warn(`⚠️  Arabic translation re-attempt failed (non-critical): ${err.message}`);
+      }
+    }
 
     // Log activity
     await db.ActivityLog.create({

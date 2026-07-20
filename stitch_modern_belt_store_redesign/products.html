@@ -376,6 +376,9 @@
                         const originalName = rawName.trim() || 'Unnamed Product';
                         const title = cleanTitle(originalName);
                         
+                        // Get Arabic translation if available
+                        const title_ar = product.name_ar || '';
+                        
                         // Log the cleaning result – only for first few products to avoid spam
                         if (index < 5 && originalName !== title) {
                             console.log(`🧹 Cleaned #${index}: "${originalName}" → "${title}"`);
@@ -406,9 +409,11 @@
                         return {
                             id: product._id || product.id || index,
                             title: title,
+                            title_ar: title_ar,
                             breadcrumbs: breadcrumbs,
                             image: image,
                             short_description: product.shortDescription || product.description || 'Industrial grade component designed for high reliability.',
+                            short_description_ar: product.shortDescription_ar || '',
                             specs: specs,
                             sku: product.sku || product.original?.sku || null,
                             originalName: originalName // for debugging

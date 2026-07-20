@@ -177,12 +177,23 @@ const AdminSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const ProductSchema = new mongoose.Schema({
+  // English fields (required)
   name: { type: String, required: true },
   description: { type: String, default: '' },
   shortDescription: { type: String, default: '' },
   category: { type: String, required: true },
   subcategory: { type: String, default: '' },
   brand: { type: String, default: '' },
+  
+  // Arabic translations (optional, auto-generated)
+  name_ar: { type: String, default: '' },
+  description_ar: { type: String, default: '' },
+  shortDescription_ar: { type: String, default: '' },
+  category_ar: { type: String, default: '' },
+  subcategory_ar: { type: String, default: '' },
+  brand_ar: { type: String, default: '' },
+  
+  // Non-translatable fields
   sku: { type: String, required: true, unique: true },
   price: { type: Number, default: 0 },
   discountPrice: { type: Number, default: 0 },

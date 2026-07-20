@@ -385,6 +385,7 @@
 
     window.i18n = {
         currentLang: () => currentLang,
+        getCurrentLang: () => currentLang,
         setLang: (lang) => setLang(lang, true),
         t: t,
         isLoaded: () => loadedLangs.has(currentLang),
